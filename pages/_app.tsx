@@ -83,7 +83,7 @@ export default function App({ Component, pageProps: { session, ...pageProps } }:
                   <FavoritesProvider>
                     <TikTokPixel />
                     <MetaPixel />
-                  {/* Overlay de maintenance désactivé */}
+                  {isMaintenanceMode && <MaintenanceOverlay />}
                   <Component {...pageProps} />
                 </FavoritesProvider>
               </CartProvider>
