@@ -43,7 +43,7 @@ export default function MaintenanceOverlay() {
     if (bypassed) return;
 
     const block = (e: Event) => e.preventDefault();
-    const events: Array<keyof WindowEventMap> = ['wheel', 'touchmove', 'mousewheel'];
+    const events: Array<keyof WindowEventMap> = ['wheel', 'touchmove'];
     events.forEach((evt) =>
       window.addEventListener(evt, block, { passive: false })
     );
