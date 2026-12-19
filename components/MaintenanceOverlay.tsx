@@ -4,8 +4,13 @@ import styles from '../styles/MaintenanceOverlay.module.css';
 const BYPASS_COOKIE = 'maintenance_bypass';
 
 // Dimensions natives du poster public/images/coming-soon.jpg
+// (servies de repli si l'image n'est pas encore chargée)
 const POSTER_W = 1300;
 const POSTER_H = 1600;
+
+// Cache-busting : incrémenter la version quand le poster change,
+// pour forcer le rechargement chez tous les visiteurs.
+const POSTER_SRC = '/images/coming-soon.jpg?v=2';
 
 interface PaintedRect {
   left: number;
@@ -18,10 +23,10 @@ interface PaintedRect {
  * Rectangle réellement peint par l'image dans le viewport,
  * selon object-fit (contain sur desktop, cover sur mobile).
  */
-function computePaintedRect(fit: string): PaintedRect {
+function computePaintedRect(fit: string, nw: number, nh: number): PaintedRect {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const ir = POSTER_H / POSTER_W;
+  const ir = nh / nw;
   const vr = vh / vw;
   let width: number;
   let height: number;
@@ -89,12 +94,16 @@ export default function MaintenanceOverlay() {
     if (match) setBypassed(true);
   }, []);
 
-  // Mesurer le rectangle peint du poster (et le re-mesurer au resize)
+  // Mesurer le rectangle peint du poster (et le re-mesurer au resize).
+  // Utilise la taille RÉELLE de l'image chargée — robuste même si le
+  // fichier change de dimensions.
   const measure = useCallback(() => {
     const img = imgRef.current;
     if (!img) return;
+    const nw = img.naturalWidth || POSTER_W;
+    const nh = img.naturalHeight || POSTER_H;
     const fit = getComputedStyle(img).objectFit;
-    setRect(computePaintedRect(fit));
+    setRect(computePaintedRect(fit, nw, nh));
   }, []);
 
   useEffect(() => {
@@ -239,7 +248,7 @@ export default function MaintenanceOverlay() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         ref={imgRef}
-        src="/images/coming-soon.jpg"
+        src={POSTER_SRC}
         alt="KAMBA LHAINS — Coming soon"
         className={styles.poster}
         onLoad={measure}
