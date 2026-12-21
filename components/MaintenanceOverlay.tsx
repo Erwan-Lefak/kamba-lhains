@@ -3,9 +3,11 @@ import styles from '../styles/MaintenanceOverlay.module.css';
 
 const BYPASS_COOKIE = 'maintenance_bypass';
 
-// Cache-busting : incrémenter la version quand le poster change,
+// Cache-busting : incrémenter la version quand un poster change,
 // pour forcer le rechargement chez tous les visiteurs.
-const POSTER_SRC = '/images/coming-soon.jpg?v=2';
+// Desktop/tablette : version rognée de 130px en haut. Mobile : original.
+const POSTER_SRC_DESKTOP = '/images/coming-soon-desktop.jpg?v=5';
+const POSTER_SRC_MOBILE = '/images/coming-soon.jpg?v=2';
 
 /**
  * Affiche l'affiche "Coming soon" PLEINE LARGEUR par-dessus tout le site,
@@ -20,9 +22,12 @@ export default function MaintenanceOverlay() {
   const [bypassed, setBypassed] = useState(false);
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
+  const [arrowHidden, setArrowHidden] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
+  const formWrapRef = useRef<HTMLDivElement>(null);
+  const textZoneRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -103,6 +108,40 @@ export default function MaintenanceOverlay() {
     }
   }, [email, status]);
 
+  // Flèche : défiler l'overlay jusqu'à ce que la rangée email soit
+  // parfaitement centrée verticalement, puis focus du champ
+  const scrollToEmail = () => {
+    formWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    inputRef.current?.focus({ preventScroll: true });
+  };
+
+  // Masquer la flèche dès que la zone de textes devient visible à
+  // l'écran (fondu 1s), la faire réapparaître quand on remonte
+  useEffect(() => {
+    if (bypassed) return;
+    const overlayEl = document.querySelector('[aria-label="Coming soon"]');
+    const zone = textZoneRef.current;
+    if (!overlayEl || !zone) return;
+
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const r = zone.getBoundingClientRect();
+      const inView = r.top < window.innerHeight && r.bottom > 0;
+      setArrowHidden(inView);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+
+    overlayEl.addEventListener('scroll', onScroll, { passive: true });
+    check();
+    return () => {
+      overlayEl.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [bypassed]);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (status === 'sending') return;
@@ -133,20 +172,24 @@ export default function MaintenanceOverlay() {
     <div className={styles.overlay} aria-label="Coming soon">
       <div className={styles.posterWrap}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={POSTER_SRC}
-          alt="KAMBA LHAINS — Coming soon"
-          className={styles.poster}
-          draggable={false}
-        />
+        <picture>
+          {/* Desktop : poster rogné de 20px en haut */}
+          <source media="(min-width: 769px)" srcSet={POSTER_SRC_DESKTOP} />
+          <img
+            src={POSTER_SRC_MOBILE}
+            alt="KAMBA LHAINS — Coming soon"
+            className={styles.poster}
+            draggable={false}
+          />
+        </picture>
 
         {/* Zone de textes : bande noire unique couvrant les textes fixe du
             poster, remplacés par du HTML dans la police du site,
             avec un espacement vertical resserré */}
-        <div className={styles.textZone}>
+        <div className={styles.textZone} ref={textZoneRef}>
           <span className={styles.titleText}>[KL/27] CHRYSALIDE</span>
 
-          <div className={styles.formWrap}>
+          <div className={styles.formWrap} ref={formWrapRef}>
             {status === 'done' ? (
               <span className={styles.submitted}>SUBMITTED</span>
             ) : (
@@ -197,6 +240,27 @@ export default function MaintenanceOverlay() {
           </span>
         </div>
       </div>
+
+      {/* Flèche vers le bas clignotante (ordi/tablette) :
+          amène la rangée email au centre de l'écran */}
+      <button
+        type="button"
+        className={`${styles.scrollArrow} ${arrowHidden ? styles.arrowHidden : ''}`}
+        onClick={scrollToEmail}
+        aria-label="Aller à l'inscription email"
+      >
+        <span className={styles.arrowIcon}>
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M12 4v14m0 0l-6-6m6 6l6-6"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+      </button>
     </div>
   );
 }

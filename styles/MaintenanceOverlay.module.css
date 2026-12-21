@@ -17,11 +17,12 @@
   align-items: center;
 }
 
-/* Enveloppe du poster : sa largeur = pleine largeur, sa hauteur
-   suit l'image. Centrée verticalement si plus petite que l'écran. */
+/* Enveloppe du poster : presque pleine largeur (réduite de 80px au
+   total, 40px de noir de chaque côté), hauteur qui suit l'image.
+   Centrée verticalement si plus petite que l'écran. */
 .posterWrap {
   position: relative;
-  width: 100%;
+  width: calc(100% - 80px);
   margin: auto 0;
   flex: 0 0 auto;
 }
@@ -45,9 +46,9 @@
 .textZone {
   position: absolute;
   left: 15%;
-  top: 62%;
+  top: 60.5%;
   width: 70%;
-  height: 17.5%;
+  height: 19%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -226,7 +227,7 @@
     width: auto;
     height: 100vh;
     height: 100dvh;
-    aspect-ratio: 1300 / 1600;
+    aspect-ratio: 1300 / 1600; /* poster original (mobile) */
     margin: 0;
     flex: none;
   }
@@ -244,6 +245,65 @@
 /* Sur très petit écran, masquer le libellé pour garder le champ lisible */
 @media (max-width: 360px) {
   .emailLabel {
+    display: none;
+  }
+}
+
+/* Flèche vers le bas, bas à droite (ordi/tablette seulement).
+   Le fondu d'affichage vit sur le bouton ; le clignotement sur
+   l'icône interne — ainsi la disparition est un vrai fondu 1s. */
+.scrollArrow {
+  position: fixed;
+  bottom: 28px;
+  right: 40px; /* aligné avec la marge du poster */
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 1s ease;
+}
+
+.scrollArrow:hover {
+  transform: translateY(3px);
+}
+
+/* Flèche masquée quand la zone de textes est à l'écran */
+.arrowHidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Icône interne : c'est elle qui clignote */
+.arrowIcon {
+  display: flex;
+  animation: blink 1.4s ease-in-out infinite;
+}
+
+.arrowIcon svg {
+  width: 32px;
+  height: 32px;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Pas de flèche sur mobile : l'email est déjà visible sans scroll */
+@media (max-width: 768px) {
+  .scrollArrow {
     display: none;
   }
 }
