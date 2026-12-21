@@ -140,63 +140,58 @@ export default function MaintenanceOverlay() {
           draggable={false}
         />
 
-        {/* Titre de collection : texte fixe du poster remplacé par du HTML
-            dans la police du site */}
-        <div className={styles.titleBand}>
+        {/* Zone de textes : bande noire unique couvrant les textes fixe du
+            poster, remplacés par du HTML dans la police du site,
+            avec un espacement vertical resserré */}
+        <div className={styles.textZone}>
           <span className={styles.titleText}>[KL/27] CHRYSALIDE</span>
-        </div>
 
-        {/* Rangée email : bande noire masquant le texte fixe du poster,
-            remplacée par un vrai champ + bouton */}
-        <div className={styles.emailBand}>
-          {status === 'done' ? (
-            <span className={styles.submitted}>SUBMITTED</span>
-          ) : (
-            <form className={styles.emailForm} onSubmit={submit} noValidate>
-              <span className={styles.emailLabel}>JOIN THE LIST</span>
-              <span className={styles.emailRow}>
-                <span className={styles.bracket} aria-hidden="true">[</span>
-                <input
-                  ref={inputRef}
-                  type="email"
-                  className={styles.emailInput}
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (status === 'error') setStatus('idle');
-                  }}
-                  placeholder="EMAIL ADDRESS"
-                  aria-label="Adresse email"
-                  autoComplete="email"
-                  inputMode="email"
-                  maxLength={254}
+          <div className={styles.formWrap}>
+            {status === 'done' ? (
+              <span className={styles.submitted}>SUBMITTED</span>
+            ) : (
+              <form className={styles.emailForm} onSubmit={submit} noValidate>
+                <span className={styles.emailLabel}>JOIN THE LIST</span>
+                <span className={styles.emailRow}>
+                  <span className={styles.bracket} aria-hidden="true">[</span>
+                  <input
+                    ref={inputRef}
+                    type="email"
+                    className={styles.emailInput}
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (status === 'error') setStatus('idle');
+                    }}
+                    placeholder="EMAIL ADDRESS"
+                    aria-label="Adresse email"
+                    autoComplete="email"
+                    inputMode="email"
+                    maxLength={254}
+                    disabled={status === 'sending'}
+                  />
+                  <span className={styles.bracket} aria-hidden="true">]</span>
+                </span>
+                <button
+                  type="submit"
+                  className={styles.submitBtn}
                   disabled={status === 'sending'}
-                />
-                <span className={styles.bracket} aria-hidden="true">]</span>
-              </span>
-              <button
-                type="submit"
-                className={styles.submitBtn}
-                disabled={status === 'sending'}
-              >
-                {status === 'sending' ? 'SENDING…' : 'SUBMIT'}
-              </button>
-            </form>
-          )}
-          {status === 'error' && (
-            <span className={styles.errorMsg}>INVALID EMAIL — TRY AGAIN</span>
-          )}
+                >
+                  {status === 'sending' ? 'SENDING…' : 'SUBMIT'}
+                </button>
+              </form>
+            )}
+            {status === 'error' && (
+              <span className={styles.errorMsg}>INVALID EMAIL — TRY AGAIN</span>
+            )}
 
-          {/* Span de mesure invisible : même police que le champ, sert à
-              calculer la largeur nécessaire pour afficher l'email entier */}
-          <span ref={measureRef} className={styles.measure} aria-hidden="true">
-            {email || 'email address'}
-          </span>
-        </div>
+            {/* Span de mesure invisible : même police que le champ, sert à
+                calculer la largeur nécessaire pour afficher l'email entier */}
+            <span ref={measureRef} className={styles.measure} aria-hidden="true">
+              {email || 'email address'}
+            </span>
+          </div>
 
-        {/* Ligne légale : texte fixe du poster remplacé par du HTML,
-            même style que la rangée email mais plus petit */}
-        <div className={styles.legalBand}>
           <span className={styles.legalText}>
             JOIN = YOU AGREE TO RECEIVE OUR EMAILS. UNSUBSCRIBE ANYTIME.
           </span>

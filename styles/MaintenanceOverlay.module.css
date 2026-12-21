@@ -39,19 +39,24 @@
    Les tailles de police suivent la largeur de l'affiche (vw).
    --------------------------------------------------------------- */
 
-/* Titre de collection [KL/27] CHRYSALIDE */
-.titleBand {
+/* Zone de textes : bande noire unique couvrant tous les textes fixe
+   du poster (titre, rangée email, ligne légale), avec un espacement
+   vertical resserré */
+.textZone {
   position: absolute;
-  left: 37%;
-  top: 62.5%;
-  width: 26%;
-  height: 5%;
+  left: 15%;
+  top: 62%;
+  width: 70%;
+  height: 17.5%;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  /* Espacement vertical entre titre / rangée email / ligne légale */
+  gap: clamp(12px, 2.2vh, 24px);
   background: #000;
+  font-size: clamp(11px, 1.91vw, 14px);
   z-index: 2;
-  text-align: center;
 }
 
 .titleText {
@@ -67,21 +72,13 @@
   white-space: nowrap;
 }
 
-/* Rangée email interactive.
-   Bande volontairement généreuse : elle couvre toute la rangée fixe du
-   poster (18% → 82% en x) pour masquer le texte grillé. */
-.emailBand {
-  position: absolute;
-  left: 18%;
-  top: 69.5%;
-  width: 64%;
-  height: 6%;
+/* Enveloppe de la rangée email (le champ + son message d'erreur) */
+.formWrap {
+  position: relative;
+  width: 100%;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #000;
-  font-size: clamp(11px, 1.91vw, 14px);
   min-height: 44px; /* cible tactile confortable */
 }
 
@@ -188,20 +185,6 @@
 }
 
 /* Ligne légale sous la rangée email : même style, plus petite */
-.legalBand {
-  position: absolute;
-  left: 20%;
-  top: 75.8%;
-  width: 60%;
-  height: 2.4%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #000;
-  z-index: 2; /* au-dessus de la bande email, jamais voilé */
-  text-align: center;
-}
-
 .legalText {
   font-family: 'Manrope', 'Helvetica Neue', 'Helvetica', Arial, sans-serif;
   font-weight: 300;
@@ -252,14 +235,9 @@
     height: 100%;
   }
 
-  .emailBand {
+  .textZone {
     left: 5%;
     width: 90%;
-  }
-
-  .legalBand {
-    left: 2%;
-    width: 96%;
   }
 }
 
