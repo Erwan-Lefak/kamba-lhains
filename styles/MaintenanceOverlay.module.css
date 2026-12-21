@@ -233,9 +233,25 @@
   white-space: nowrap;
 }
 
-/* Sur mobile, donner plus de place au champ : l'affiche est pleine
-   largeur, la rangée peut s'étendre sur presque tout l'écran */
+/* Sur mobile : l'affiche remplit TOUT l'écran (hauteur incluse).
+   Le wrap garde le ratio exact de l'affiche (1300/1600) calé sur la
+   hauteur de l'écran : il devient plus large que l'écran, centré
+   horizontalement — les côtés dépassent et sont masqués (comme un
+   cover, mais les bandes restent alignées en % de l'affiche). */
 @media (max-width: 768px) {
+  .posterWrap {
+    width: auto;
+    height: 100vh;
+    height: 100dvh;
+    aspect-ratio: 1300 / 1600;
+    margin: 0;
+    flex: none;
+  }
+
+  .poster {
+    height: 100%;
+  }
+
   .emailBand {
     left: 5%;
     width: 90%;
