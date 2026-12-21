@@ -1,4 +1,6 @@
-/* Affiche "coming soon" : poster plein écran qui cache tout le site */
+/* Affiche "coming soon" : poster PLEINE LARGEUR qui cache tout le site.
+   Si le poster est plus haut que l'écran, on défile à l'intérieur
+   de l'overlay (la page en dessous ne bouge jamais). */
 .overlay {
   position: fixed;
   top: 0;
@@ -8,41 +10,78 @@
   height: 100dvh; /* prend en compte la barre d'adresse sur mobile */
   z-index: 2147483647; /* au-dessus de absolument tout */
   background: #000;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-/* Le poster remplit l'écran (object-fit: cover) */
+/* Enveloppe du poster : sa largeur = pleine largeur, sa hauteur
+   suit l'image. Centrée verticalement si plus petite que l'écran. */
+.posterWrap {
+  position: relative;
+  width: 100%;
+  margin: auto 0;
+  flex: 0 0 auto;
+}
+
 .poster {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  height: auto;
   user-select: none;
   -webkit-user-drag: none;
 }
 
-/* Sur desktop : affiche portrait vue ENTIÈRE (largeur + hauteur),
-   bandes noires sur les côtés si besoin */
-@media (min-width: 769px) {
-  .poster {
-    object-fit: contain;
-  }
+/* ---------------------------------------------------------------
+   Bandes de texte : positionnées en % de l'affiche (pleine largeur).
+   Les tailles de police suivent la largeur de l'affiche (vw).
+   --------------------------------------------------------------- */
+
+/* Titre de collection [KL/27] CHRYSALIDE */
+.titleBand {
+  position: absolute;
+  left: 37%;
+  top: 62.5%;
+  width: 26%;
+  height: 5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  z-index: 2;
+  text-align: center;
 }
 
-/* ---------------------------------------------------------------
-   Rangée email interactive, positionnée en JS sur le rectangle
-   peint du poster (voir MaintenanceOverlay.tsx).
-   Bande noire qui masque le texte fixe du poster, avec un halo
-   pour fondre les bords dans le noir du fond.
-   --------------------------------------------------------------- */
+.titleText {
+  font-family: 'Manrope', 'Helvetica Neue', 'Helvetica', Arial, sans-serif;
+  font-weight: 300;
+  /* Taille plafonnée : le texte ne grossit pas avec l'affiche pleine
+     largeur, il garde la taille compacte d'origine */
+  font-size: clamp(10px, 1.91vw, 14px);
+  letter-spacing: 0.08em;
+  color: #fff;
+  text-shadow: 0 0 0.5px #fff;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Rangée email interactive.
+   Bande volontairement généreuse : elle couvre toute la rangée fixe du
+   poster (18% → 82% en x) pour masquer le texte grillé. */
 .emailBand {
-  position: fixed;
+  position: absolute;
+  left: 18%;
+  top: 69.5%;
+  width: 64%;
+  height: 6%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   background: #000;
+  font-size: clamp(11px, 1.91vw, 14px);
   min-height: 44px; /* cible tactile confortable */
 }
 
@@ -100,20 +139,6 @@
   caret-color: #fff;
 }
 
-/* Span invisible de mesure du texte (même police que le champ) */
-.measure {
-  position: absolute;
-  visibility: hidden;
-  white-space: pre;
-  pointer-events: none;
-  font-family: 'Manrope', 'Helvetica Neue', 'Helvetica', Arial, sans-serif;
-  font-weight: 300;
-  letter-spacing: 0.14em;
-  text-transform: lowercase;
-  top: 0;
-  left: 0;
-}
-
 .emailInput::placeholder {
   color: #fff;
   text-transform: uppercase;
@@ -127,12 +152,13 @@
   padding: 0.5em 0.25em;
   cursor: pointer;
   text-transform: uppercase;
-  transition: opacity 0.2s ease;
+  transition: color 0.2s ease;
 }
 
+/* SUBMIT vire au rouge (rouge de marque) au survol */
 .submitBtn:hover:not(:disabled),
 .submitBtn:focus-visible {
-  opacity: 0.65;
+  color: #b91c1c;
 }
 
 .submitBtn:disabled {
@@ -147,31 +173,27 @@
   font-weight: 500;
 }
 
-/* Titre de collection [KL/27] CHRYSALIDE : remplacé par du HTML
-   dans la police du site */
-.titleBand {
-  position: fixed;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #000;
-  z-index: 2;
-  text-align: center;
-}
-
-.titleText {
+/* Span invisible de mesure du texte (même police que le champ) */
+.measure {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+  pointer-events: none;
   font-family: 'Manrope', 'Helvetica Neue', 'Helvetica', Arial, sans-serif;
   font-weight: 300;
-  letter-spacing: 0.08em;
-  color: #fff;
-  text-shadow: 0 0 0.5px #fff;
-  text-transform: uppercase;
-  white-space: nowrap;
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+  top: 0;
+  left: 0;
 }
 
-/* Ligne légale sous la rangée email : même style, plus petit et atténué */
+/* Ligne légale sous la rangée email : même style, plus petite */
 .legalBand {
-  position: fixed;
+  position: absolute;
+  left: 20%;
+  top: 75.8%;
+  width: 60%;
+  height: 2.4%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -183,6 +205,7 @@
 .legalText {
   font-family: 'Manrope', 'Helvetica Neue', 'Helvetica', Arial, sans-serif;
   font-weight: 300;
+  font-size: clamp(9px, 1.29vw, 10px);
   letter-spacing: 0.14em;
   color: #fff;
   /* Épaissit très légèrement les traits pour un blanc franc
@@ -208,6 +231,20 @@
   color: rgba(255, 255, 255, 0.65);
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+/* Sur mobile, donner plus de place au champ : l'affiche est pleine
+   largeur, la rangée peut s'étendre sur presque tout l'écran */
+@media (max-width: 768px) {
+  .emailBand {
+    left: 5%;
+    width: 90%;
+  }
+
+  .legalBand {
+    left: 2%;
+    width: 96%;
+  }
 }
 
 /* Sur très petit écran, masquer le libellé pour garder le champ lisible */
